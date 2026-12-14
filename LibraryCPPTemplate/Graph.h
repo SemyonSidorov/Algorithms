@@ -39,7 +39,6 @@ public:
             }
         }
         names_.resize(newCount);
-        vertex_marks_.resize(newCount);
         matrix_.resize(newCount);
         has_edge_.resize(newCount);
         for (size_t i = oldCount; i < newCount; ++i)
@@ -54,12 +53,11 @@ public:
         }
     }
 
-    size_t addVertex(const std::string &label = std::string())
+    size_t addVertex(const VertexMark &label = VertexMark())
     {
         size_t id = names_.size();
         names_.resize(id + 1);
         names_.set(id, label);
-        vertex_marks_.resize(id + 1);
 
         size_t n = names_.size();
         matrix_.resize(n);
@@ -92,21 +90,17 @@ public:
 
         shrinkMatrix(vertex, n - 1);
 
-        Vector<std::string> newNames;
-        Vector<VertexMark> newMarks;
+        Vector<VertexMark> newNames;
         newNames.resize(n - 1);
-        newMarks.resize(n - 1);
 
         size_t newIdx = 0;
         for (size_t i = 0; i < n; ++i)
         {
             if (i == vertex) continue;
             newNames.set(newIdx, names_.get(i));
-            newMarks.set(newIdx, vertex_marks_.get(i));
             ++newIdx;
         }
         names_ = newNames;
-        vertex_marks_ = newMarks;
     }
 
     void addEdge(size_t from, size_t to, const EdgeMark &mark = EdgeMark())
@@ -161,28 +155,28 @@ public:
     void setVertexMark(size_t vertex, const VertexMark &label)
     {
         checkVertex(vertex);
-        vertex_marks_.set(vertex, label);
+        names_.set(vertex, label);
     }
 
     VertexMark getVertexMark(size_t vertex) const
     {
         checkVertex(vertex);
-        return vertex_marks_.get(vertex);
+        return names_.get(vertex);
     }
 
-    Vector<VertexMark> getVertexMarks() const { return vertex_marks_; }
+    Vector<VertexMark> getVertexMarks() const { return names_; }
 
-    std::string getVertexName(size_t idx) const
+    VertexMark getVertexName(size_t idx) const
     {
         checkVertex(idx);
         return names_.get(idx);
     }
 
-    size_t findVertex(const std::string &name) const
+    size_t findVertex(const VertexMark &name) const
     {
         for (size_t i = 0; i < names_.size(); ++i)
             if (names_.get(i) == name) return i;
-        throw std::invalid_argument("Vertex not found: " + name);
+        throw std::invalid_argument("Vertex not found");
     }
 
     class NeighborIterator
@@ -195,11 +189,13 @@ public:
 
         NeighborIterator& operator++() { ++currentIdx_; advance(); return *this; }
 
-        bool operator!=(const NeighborIterator& other) const { return currentIdx_ != other.currentIdx_; }
+        bool operator!=(const NeighborIterator& other) const
+        { return currentIdx_ != other.currentIdx_; }
 
     private:
         void advance() {
-            while (currentIdx_ < row_.size() && !row_.get(currentIdx_)) ++currentIdx_;
+            while (currentIdx_ < row_.size() && !row_.get(currentIdx_))
+                ++currentIdx_;
         }
         Vector<bool> row_;
         size_t currentIdx_;
@@ -225,7 +221,7 @@ public:
 
         for (size_t i = 0; i < vCount; ++i)
         {
-            std::string name;
+            VertexMark name;
             is >> name;
             temp.addVertex(name);
         }
@@ -235,7 +231,7 @@ public:
 
         for (size_t i = 0; i < eCount; ++i)
         {
-            std::string fromName, toName;
+            VertexMark fromName, toName;
             EdgeMark mark;
             is >> fromName >> toName >> mark;
             size_t from = temp.findVertex(fromName);
@@ -248,8 +244,7 @@ public:
     }
 
 private:
-    Vector<std::string> names_;
-    Vector<VertexMark> vertex_marks_;
+    Vector<VertexMark> names_;
     MatrixType matrix_;
     HasEdgeType has_edge_;
 
