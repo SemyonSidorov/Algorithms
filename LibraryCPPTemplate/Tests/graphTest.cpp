@@ -196,10 +196,10 @@ int main()
         return 1;
     }
 
-    MyGraph g9(3);
-    g9.setVertexMark(0, "alpha");
-    g9.setVertexMark(1, "beta");
-    g9.setVertexMark(2, "gamma");
+    MyGraph g9;
+    g9.addVertex("alpha");
+    g9.addVertex("beta");
+    g9.addVertex("gamma");
     Vector<std::string> marks = g9.getVertexMarks();
     if (marks.size() != 3)
     {

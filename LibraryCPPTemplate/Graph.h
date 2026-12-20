@@ -24,30 +24,17 @@ public:
 
     void resize(size_t newCount)
     {
-        size_t oldCount = names_.size();
-        if (newCount < oldCount)
-        {
-            for (size_t u = 0; u < newCount; ++u)
-            {
-                Vector<EdgeMark> row = matrix_.get(u);
-                row.resize(newCount);
-                matrix_.set(u, row);
-
-                Vector<bool> hRow = has_edge_.get(u);
-                hRow.resize(newCount);
-                has_edge_.set(u, hRow);
-            }
-        }
         names_.resize(newCount);
         matrix_.resize(newCount);
         has_edge_.resize(newCount);
-        for (size_t i = oldCount; i < newCount; ++i)
+
+        for (size_t i = 0; i < newCount; ++i)
         {
-            Vector<EdgeMark> row;
+            Vector<EdgeMark> row = matrix_.get(i);
             row.resize(newCount);
             matrix_.set(i, row);
 
-            Vector<bool> hRow;
+            Vector<bool> hRow = has_edge_.get(i);
             hRow.resize(newCount);
             has_edge_.set(i, hRow);
         }
@@ -79,14 +66,6 @@ public:
     {
         checkVertex(vertex);
         size_t n = names_.size();
-
-        for (size_t u = 0; u < n; ++u)
-        {
-            if (u == vertex) continue;
-            Vector<bool> hRow = has_edge_.get(u);
-            hRow.set(vertex, false);
-            has_edge_.set(u, hRow);
-        }
 
         shrinkMatrix(vertex, n - 1);
 
